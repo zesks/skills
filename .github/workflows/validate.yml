@@ -1,8 +1,20 @@
 name: validate-skills
-on: { push: {}, pull_request: {} }
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "Runner: self-hosted (local Mac) or github-hosted (fallback)"
+        required: false
+        default: "self-hosted"
+        type: choice
+        options:
+          - self-hosted
+          - github-hosted
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner == 'github-hosted' && 'ubuntu-latest' || fromJSON('["self-hosted", "macOS", "ARM64", "skills-ci"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
